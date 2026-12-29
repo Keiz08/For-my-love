@@ -2,8 +2,26 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>For You</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#14264d,#070914 45%,#020203)}canvas{display:block;touch-action:none;cursor:grab}
 button{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#17101a;color:#f3dbe4;border:1px solid #6b3a50;border-radius:20px;padding:8px 16px;font:14px sans-serif}
-p{position:fixed;top:16px;width:100%;text-align:center;color:#f3dbe4;font:15px Georgia,serif;margin:0}#love{top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:0 16px;box-sizing:border-box;font:italic 22px/1.4 Georgia,serif;text-shadow:0 1px 3px #000,0 0 6px #000,0 0 14px #e0567a;opacity:0;pointer-events:none}#love span{display:block;margin-top:8px;font-size:17px}</style></head><body>
-<p id="hint">Chạm vào lá thư</p><p id="love">Dành tặng người Lợi yêu nhất 🌹<span>Mong Ý hiểu rằng Lợi thực sự rất yêu Ý 💓</span></p><button id="again">Xem lại</button><button id="mute" style="right:auto;left:12px">Tắt nhạc</button>
+p{position:fixed;top:16px;width:100%;text-align:center;color:#f3dbe4;font:15px Georgia,serif;margin:0}
+#love{position:fixed;left:0;right:0;top:12px;bottom:calc(62px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;padding:0 14px;opacity:0;visibility:hidden;transform:translateY(40px) scale(.94);transition:opacity 1s,transform 1s,visibility 1s}
+#love.show{opacity:1;visibility:visible;transform:none}
+#letter{box-sizing:border-box;width:100%;max-width:440px;max-height:100%;overflow-y:auto;padding:22px 22px 18px;border-radius:6px;color:#4a2418;font:italic 15px/24px Georgia,serif;background:repeating-linear-gradient(transparent 0 23px,rgba(140,90,50,.22) 23px 24px) local,#f6e7c8;box-shadow:0 10px 40px #000c,inset 0 0 40px rgba(150,100,50,.35)}
+#letter p{position:static;width:auto;margin:0;text-indent:1.5em;text-align:left;color:inherit;font:inherit}
+#letter h1{font-size:18px;line-height:24px;margin:0 0 24px;text-align:center;color:#8e0f22}
+#letter .nw{white-space:nowrap}#letter .end{text-align:right;margin:0;color:#8e0f22;font-weight:bold}
+#letter button{position:static;display:block;margin:14px auto 0;font-style:normal}
+#read{display:none;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}</style></head><body>
+<p id="hint">Chạm vào lá thư</p><div id="love"><div id="letter">
+<h1>Đôi lời gửi đến ngoại lệ của tôi 💌</h1>
+<p>Lợi không giỏi thể hiện tình cảm hay làm người khác vui vẻ, đôi lúc còn nhạt nhẽo và không biết nói về gì để trò chuyện với Ý (có lẽ là hơi ít chủ đề chung để nói chuyện).</p>
+<p>Lợi cũng chưa hiểu Ý thực sự thích những gì, muốn một mối quan hệ như thế nào nên nếu có gì không được về Lợi thì Ý cứ nói ra để Lợi sửa, nhiều lúc có những khoảng lặng là thực sự Lợi không biết trả lời thế nào hay bắt chuyện ra sao.</p>
+<p>Nhưng mà Lợi rất trân trọng và nghiêm túc mối quan hệ này, thực sự thì rất lâu rồi Lợi mới thích và có cảm giác muốn che chở một người như này.</p>
+<p>Mong Ý sẽ mở lòng để đón nhận những gì Ý xứng đáng được nhận.</p>
+<p><span class="nw" id="one">Đợi 1 lời tỏ tình trực tiếp cùng bó hoa nhe 💐</span></p>
+<p>Ý là một người vô cùng đặc biệt với Lợi.</p>
+<p class="end">Yêu Như Ý rất nhiều 💓</p>
+<button id="close">Đóng thư</button>
+</div></div><button id="read">Đọc thư 💌</button><button id="again">Xem lại</button><button id="mute" style="right:auto;left:12px">Tắt nhạc</button>
 <audio id="bgm" src="nhac.mp3" loop preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -76,19 +94,27 @@ const hearts=[];for(let i=0;i<36;i++){const front=i<12,m=new T.Sprite(new T.Spri
  const size=front?.14+Math.random()*.16:.22+Math.random()*.3;m.scale.set(size,size,1);
  m.position.set((Math.random()-.5)*(front?4.6:7),Math.random()*10-5,front?1.8+Math.random():-1.8-Math.random()*2.5);
  m.userData={x:m.position.x,v:.25+Math.random()*.4,p:Math.random()*PI*2};sc.add(m);hearts.push(m)}
+const love=document.getElementById('love'),read=document.getElementById('read');let closed=false,bloom=null;
+document.getElementById('close').onclick=()=>{closed=true;if(bloom===null)bloom=last};read.onclick=()=>closed=false;
+/* shrink the bouquet sentence until it fits on one line */
+function fitLine(){const e=document.getElementById('one'),p=e.parentNode;e.style.fontSize='';
+ const room=p.clientWidth-parseFloat(getComputedStyle(p).textIndent),w=e.getBoundingClientRect().width/(love.classList.contains('show')?1:.94);
+ if(w>room)e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*room/w*.98)+'px'}
+addEventListener('resize',fitLine);fitLine();
 let start=null,yaw=0,pitch=0,drag=null,moved=0,last=0;
 const cv=rd.domElement,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=cl(x);return x*x*(3-2*x)};
 cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=0;cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag)return;const x=e.clientX-drag[0],y=e.clientY-drag[1];yaw+=x*.008;pitch=Math.max(-.7,Math.min(1.1,pitch+y*.006));moved+=Math.abs(x)+Math.abs(y);drag=[e.clientX,e.clientY]};
 cv.onpointerup=()=>{drag=null;if(moved<8&&start===null){start=last;bgm.play().catch(()=>{})}};cv.onpointercancel=()=>drag=null;
-document.getElementById('again').onclick=()=>{start=null;yaw=pitch=0;bgm.pause();bgm.currentTime=0};
+document.getElementById('again').onclick=()=>{start=null;yaw=pitch=0;closed=false;bloom=null;document.getElementById('letter').scrollTop=0;bgm.pause();bgm.currentTime=0};
 rd.setAnimationLoop(ms=>{const now=ms/1000,dt=Math.min(.05,now-last);last=now;
- const t=start===null?-1:now-start,open=ease((t-1.6)/3.5);
+ const t=start===null?-1:now-start,r=bloom===null?-1:now-bloom,open=ease((r-.4)/3.5);
  burn.value=cl(t/3);env.visible=t<3.2;env.rotation.set(pitch,yaw+Math.sin(now*.6)*.18,0);env.position.y=Math.sin(now)*.07;
- rose.visible=t>1.2;rose.scale.setScalar(.2+.8*ease((t-1.2)/3));rose.rotation.set(.22+pitch,yaw+Math.max(0,t-1.2)*.3,0);
+ rose.visible=r>0;rose.scale.setScalar(.2+.8*ease(r/3));rose.rotation.set(.22+pitch,yaw+Math.max(0,r)*.3,0);
  for(const m of petals){const o=ease(open*1.6-(1-m.userData.t)*.6),s=.55+.45*o;m.scale.set(s,1.25-.25*o,s)}
  dm.opacity=t<0?.25:.9;dm.color.set(t>0&&t<3.5?0xff8a30:0x9cc4ff);
  for(let i=1;i<N*3;i+=3){pos[i]+=dt*(t>0&&t<3.5?1.2:.15);if(pos[i]>4)pos[i]=-4}dg.attributes.position.needsUpdate=true;
  document.getElementById('hint').style.opacity=start===null?1:0;for(const h of hearts){const u=h.userData;h.position.y+=dt*u.v*(t>0?1.6:1);if(h.position.y>5)h.position.y=-5;h.position.x=u.x+Math.sin(now+u.p)*.2}
- document.getElementById('love').style.opacity=ease((t-4.5)/2);rd.render(sc,cam)});
+ love.classList.toggle('show',t>3&&!closed);read.style.display=t>3&&closed?'block':'none';
+ rd.render(sc,cam)});
 </script></body></html>

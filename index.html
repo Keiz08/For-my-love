@@ -2,8 +2,8 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>For You</title>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#14264d,#070914 45%,#020203)}canvas{display:block;touch-action:none;cursor:grab}
 button{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#17101a;color:#f3dbe4;border:1px solid #6b3a50;border-radius:20px;padding:8px 16px;font:14px sans-serif}
-p{position:fixed;top:16px;width:100%;text-align:center;color:#f3dbe4;font:15px Georgia,serif;margin:0}</style></head><body>
-<p id="hint">Chạm vào lá thư</p><button id="again">Xem lại</button><button id="mute" style="right:auto;left:12px">Tắt nhạc</button>
+p{position:fixed;top:16px;width:100%;text-align:center;color:#f3dbe4;font:15px Georgia,serif;margin:0}#love{top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:0 16px;box-sizing:border-box;font:italic 22px/1.4 Georgia,serif;text-shadow:0 1px 3px #000,0 0 6px #000,0 0 14px #e0567a;opacity:0;pointer-events:none}#love span{display:block;margin-top:8px;font-size:17px}</style></head><body>
+<p id="hint">Chạm vào lá thư</p><p id="love">Dành tặng người Lợi yêu nhất 🌹<span>Mong Ý hiểu rằng Lợi thực sự rất yêu Ý 💓</span></p><button id="again">Xem lại</button><button id="mute" style="right:auto;left:12px">Tắt nhạc</button>
 <audio id="bgm" src="nhac.mp3" loop preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -70,6 +70,12 @@ const dm=new T.PointsMaterial({color:0xffa04a,size:.045,transparent:true,opacity
 
 const bgm=document.getElementById('bgm'),mute=document.getElementById('mute');
 mute.onclick=()=>{bgm.muted=!bgm.muted;mute.textContent=bgm.muted?'Bật nhạc':'Tắt nhạc'};
+/* floating hearts, in front of and behind the letter/rose */
+const ht=tex(128,128,g=>{g.translate(64,64);g.shadowColor='#ff5c8a';g.shadowBlur=14;g.fillStyle='#ff4f7b';g.beginPath();g.moveTo(0,40);g.bezierCurveTo(-64,0,-40,-52,0,-20);g.bezierCurveTo(40,-52,64,0,0,40);g.fill()});
+const hearts=[];for(let i=0;i<36;i++){const front=i<12,m=new T.Sprite(new T.SpriteMaterial({map:ht,transparent:true,depthWrite:false,opacity:front?.85:.6}));
+ const size=front?.14+Math.random()*.16:.22+Math.random()*.3;m.scale.set(size,size,1);
+ m.position.set((Math.random()-.5)*(front?4.6:7),Math.random()*10-5,front?1.8+Math.random():-1.8-Math.random()*2.5);
+ m.userData={x:m.position.x,v:.25+Math.random()*.4,p:Math.random()*PI*2};sc.add(m);hearts.push(m)}
 let start=null,yaw=0,pitch=0,drag=null,moved=0,last=0;
 const cv=rd.domElement,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=cl(x);return x*x*(3-2*x)};
 cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=0;cv.setPointerCapture(e.pointerId)};
@@ -83,5 +89,6 @@ rd.setAnimationLoop(ms=>{const now=ms/1000,dt=Math.min(.05,now-last);last=now;
  for(const m of petals){const o=ease(open*1.6-(1-m.userData.t)*.6),s=.55+.45*o;m.scale.set(s,1.25-.25*o,s)}
  dm.opacity=t<0?.25:.9;dm.color.set(t>0&&t<3.5?0xff8a30:0x9cc4ff);
  for(let i=1;i<N*3;i+=3){pos[i]+=dt*(t>0&&t<3.5?1.2:.15);if(pos[i]>4)pos[i]=-4}dg.attributes.position.needsUpdate=true;
- document.getElementById('hint').style.opacity=start===null?1:0;rd.render(sc,cam)});
+ document.getElementById('hint').style.opacity=start===null?1:0;for(const h of hearts){const u=h.userData;h.position.y+=dt*u.v*(t>0?1.6:1);if(h.position.y>5)h.position.y=-5;h.position.x=u.x+Math.sin(now+u.p)*.2}
+ document.getElementById('love').style.opacity=ease((t-4.5)/2);rd.render(sc,cam)});
 </script></body></html>
